@@ -209,6 +209,7 @@ footer strong{color:white;font:800 20px Outfit}
  .cart-float{right:13px;bottom:13px}
 }
 </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -438,25 +439,142 @@ function toggleAddress(){
  document.getElementById("addressBox").style.display=pickup?"none":"block";
  document.getElementById("address").required=!pickup;
 }
-document.getElementById("orderForm").addEventListener("submit",e=>{
- e.preventDefault();
- const order={
-  id:Date.now(),
-  name:document.getElementById("customerName").value.trim(),
-  phone:document.getElementById("customerPhone").value.trim(),
-  delivery:document.getElementById("delivery").value,
-  address:document.getElementById("address").value.trim(),
-  payment:document.getElementById("payment").value,
-  comment:document.getElementById("comment").value.trim(),
-  items:products.filter(p=>cart[p.id]).map(p=>({name:p.name,qty:cart[p.id],price:p.price})),
-  total:total(),status:"Yangi",date:new Date().toLocaleString("uz-UZ")
- };
- orders.unshift(order);save();
- cart={};save();updateCounts();
- closeModal("checkoutModal");e.target.reset();toggleAddress();
- alert("Buyurtmangiz qabul qilindi! Tez orada siz bilan bog‘lanamiz.");
-});
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://vjcwjqfoqsanrobdgpfz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FMKQE3rNlKoKCFVlsobn0A_a59z8aLt";
 
+if (!window.supabase) {
+  alert("Supabase kutubxonasi yuklanmadi. Internet aloqasini tekshiring.");
+}
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// ORDER SUBMISSION: Supabase database -> Telegram Edge Function
+document.getElementById("orderForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const form = e.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const originalButtonText = submitButton.textContent;
+
+  if (!Object.keys(cart).length) {
+    alert("Savatingiz bo‘sh. Avval mahsulot tanlang.");
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Buyurtma yuborilmoqda...";
+
+  try {
+    const customerName = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+    const delivery = document.getElementById("delivery").value;
+    const address = document.getElementById("address").value.trim();
+    const payment = document.getElementById("payment").value;
+    const comment = document.getElementById("comment").value.trim();
+
+    const orderItems = products
+      .filter(p => cart[p.id])
+      .map(p => ({
+        product_name: p.name,
+        quantity: Number(cart[p.id]),
+        price: Number(p.price)
+      }));
+
+    if (!customerName || !phone) {
+      alert("Ism va telefon raqamingizni kiriting.");
+      return;
+    }
+
+    if (delivery !== "O‘zim olib ketaman" && !address) {
+      alert("Yetkazib berish manzilini kiriting.");
+      return;
+    }
+
+    const orderTotal = total();
+
+    // 1. Save the order in Supabase.
+    const orderId = Date.now();
+
+    const { error: orderError } = await supabaseClient
+      .from("orders")
+      .insert({
+        id: orderId,
+        customer_name: customerName,
+        phone: phone,
+        delivery_type: delivery,
+        address: delivery === "O‘zim olib ketaman" ? "Olib ketish" : address,
+        payment_method: payment,
+        comment: comment,
+        total: orderTotal,
+        status: "Yangi",
+        telegram_notified: false
+      })
+      ;
+
+    if (orderError) throw new Error("Buyurtmani saqlash xatosi: " + orderError.message);
+
+    // 2. Save the order's items.
+    const rows = orderItems.map(item => ({
+      order_id: orderId,
+      product_name: item.product_name,
+      quantity: item.quantity,
+      price: item.price
+    }));
+
+    const { error: itemsError } = await supabaseClient
+      .from("order_items")
+      .insert(rows);
+
+    if (itemsError) {
+      console.error("Order items insert error:", itemsError);
+      alert(
+        "Buyurtma #" + orderId +
+        " bazaga yozildi, ammo mahsulotlar ro‘yxatini saqlashda xatolik yuz berdi. " +
+        "Iltimos, do‘kon bilan bog‘laning. Xato: " + itemsError.message
+      );
+      return;
+    }
+
+    // 3. Notify the Telegram bot through the deployed Edge Function.
+    const { data: telegramData, error: telegramError } =
+      await supabaseClient.functions.invoke("telegram-order-notify", {
+        body: { order_id: orderId }
+      });
+
+    if (telegramError || !telegramData?.success) {
+      console.error("Telegram notification error:", telegramError || telegramData);
+      alert(
+        "Buyurtmangiz #" + orderId +
+        " qabul qilindi va bazaga saqlandi, lekin Telegram xabari yuborilmadi. " +
+        "Do‘kon buyurtmangizni admin paneldan ko‘rishi mumkin."
+      );
+    } else {
+      alert(
+        "Buyurtmangiz #" + orderId +
+        " qabul qilindi! Tez orada siz bilan bog‘lanamiz."
+      );
+    }
+
+    // 4. Clear the cart only after the order and items are saved.
+    cart = {};
+    save();
+    updateCounts();
+    closeModal("checkoutModal");
+    form.reset();
+    toggleAddress();
+
+  } catch (error) {
+    console.error("Order submission error:", error);
+    alert("Buyurtma yuborilmadi: " + error.message);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalButtonText;
+  }
+});
 // ADMIN DEMO
 function openAdmin(){
  document.getElementById("adminModal").classList.add("show");
