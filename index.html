@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b19">
+<title>Truzde Fast Food | Premium Taste</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#0c0912;
+  --panel:#171220;
+  --panel2:#20182c;
+  --purple:#9b5cff;
+  --light:#c49bff;
+  --white:#fff;
+  --muted:#a69caf;
+  --line:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--white);
+  font-family:'DM Sans',sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(12,9,18,.94);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  max-width:1200px;margin:auto;padding:15px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;
+}
+.logo{font:800 23px Outfit,sans-serif;letter-spacing:-1px}
+.logo span{color:var(--light)}
+.navlinks{display:flex;gap:25px;color:#c7bdce;font-size:13px}
+.navlinks a:hover{color:var(--light)}
+.nav-actions{display:flex;gap:9px;align-items:center}
+.btn{
+  border:0;border-radius:12px;padding:12px 17px;
+  background:linear-gradient(135deg,#a65cff,#7036d8);
+  color:white;font-weight:700;
+  box-shadow:0 7px 25px #873fe53b;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn-outline{
+  background:var(--panel);border:1px solid var(--line);
+  color:white;border-radius:12px;padding:11px 14px;
+}
+.hero{
+  max-width:1200px;margin:30px auto 0;padding:0 22px;
+}
+.hero-box{
+  min-height:390px;border-radius:27px;overflow:hidden;
+  position:relative;display:flex;align-items:center;
+  background:
+  linear-gradient(90deg,rgba(10,7,16,.97) 0%,rgba(10,7,16,.82) 45%,rgba(10,7,16,.12) 100%),
+  url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1500') center/cover;
+  border:1px solid #ffffff12;
+}
+.hero-content{padding:55px;max-width:570px;position:relative}
+.eyebrow{color:#c39aff;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:800}
+.hero h1{
+  font:800 clamp(39px,6vw,67px)/1.06 Outfit;
+  margin:19px 0;
+}
+.hero h1 span{color:#b58aff}
+.hero p{color:#d0c7d7;line-height:1.8;max-width:410px;font-size:14px}
+.hero .btn{margin-top:25px;padding:15px 23px}
+.section{
+  max-width:1200px;margin:65px auto 0;padding:0 22px;
+}
+.section-head{
+  display:flex;align-items:end;justify-content:space-between;
+  gap:15px;margin-bottom:24px;
+}
+.section h2{font:700 28px Outfit}
+.section-head p{color:var(--muted);font-size:13px;margin-top:6px}
+.categories{display:flex;gap:10px;overflow:auto;padding-bottom:8px}
+.cat{
+  white-space:nowrap;background:var(--panel);
+  border:1px solid var(--line);color:#d6cbdc;
+  border-radius:30px;padding:11px 19px;font-size:13px;
+}
+.cat.active,.cat:hover{
+  background:#6d39ad;border-color:#a36cff;color:white;
+}
+.grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:19px;
+}
+.product{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:19px;overflow:hidden;transition:.25s;
+}
+.product:hover{transform:translateY(-5px);border-color:#9b5cff88}
+.product-img{height:180px;position:relative;background:#21182d}
+.product-img img{width:100%;height:100%;object-fit:cover}
+.product-tag{
+  position:absolute;top:12px;left:12px;
+  background:#8e4ee5;color:white;padding:6px 10px;
+  border-radius:20px;font-size:10px;font-weight:800;
+}
+.product-info{padding:15px}
+.product-info h3{font:700 17px Outfit}
+.product-info p{
+  color:var(--muted);font-size:12px;
+  line-height:1.6;margin:7px 0 15px;min-height:38px;
+}
+.product-bottom{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.price{font-weight:800;color:#c69aff;font-size:16px}
+.add{
+  width:38px;height:38px;border:0;border-radius:12px;
+  color:white;font-size:22px;
+  background:linear-gradient(135deg,#a65cff,#7135d5);
+}
+.features{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:15px;margin-top:28px;
+}
+.feature{
+ padding:24px;border-radius:18px;background:var(--panel);
+ border:1px solid var(--line)
+}
+.feature .ico{font-size:26px}
+.feature h3{font:700 17px Outfit;margin:13px 0 7px}
+.feature p{color:var(--muted);font-size:12px;line-height:1.7}
+footer{
+ margin-top:75px;border-top:1px solid var(--line);
+ padding:35px 22px;text-align:center;color:var(--muted);
+ font-size:12px;line-height:2;
+}
+footer strong{color:white;font:800 20px Outfit}
+.cart-float{
+ position:fixed;right:23px;bottom:23px;z-index:30;
+ border:0;border-radius:17px;background:#8d4ce0;
+ color:white;padding:15px 20px;font-weight:800;
+ box-shadow:0 8px 30px #8b4bdf66;
+}
+.count{background:white;color:#7439ba;border-radius:20px;padding:3px 7px;margin-left:5px}
+.overlay{
+ display:none;position:fixed;inset:0;background:#000b;
+ z-index:50;align-items:center;justify-content:center;padding:15px;
+}
+.overlay.show{display:flex}
+.modal{
+ background:#171220;border:1px solid #ffffff20;
+ border-radius:22px;padding:25px;width:100%;max-width:490px;
+ max-height:90vh;overflow:auto;
+}
+.modal h2{font:700 24px Outfit;margin-bottom:17px}
+.modal input,.modal select,.modal textarea{
+ width:100%;background:#251d30;color:white;
+ border:1px solid var(--line);border-radius:11px;
+ padding:13px;margin:7px 0 13px;outline:none;
+}
+.modal label{font-size:12px;color:#c5b9ce}
+.modal .btn{width:100%;margin-top:8px}
+.close{
+ float:right;background:#30263c;border:0;color:white;
+ border-radius:9px;padding:7px 11px;
+}
+.cart-item{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:13px 0;border-bottom:1px solid var(--line);
+ font-size:13px;
+}
+.cart-item button{
+ background:#402b53;color:white;border:0;border-radius:7px;
+ padding:4px 9px;margin-left:5px
+}
+.total{font:700 20px Outfit;margin:18px 0}
+.empty{color:var(--muted);padding:20px 0}
+.admin-row{
+ border-bottom:1px solid var(--line);padding:13px 0;
+ font-size:13px;line-height:1.8
+}
+.admin-row button{
+ background:#50305f;color:white;border:0;border-radius:7px;padding:6px 9px
+}
+.mobile-menu{display:none}
+@media(max-width:850px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .hero-box{min-height:340px}
+ .hero-content{padding:32px}
+ .navlinks{display:none}
+}
+@media(max-width:480px){
+ .nav{padding:13px 15px}
+ .logo{font-size:19px}
+ .nav-actions .btn-outline{display:none}
+ .hero{padding:0 13px;margin-top:15px}
+ .hero-box{min-height:360px;background-position:60% center}
+ .hero-content{padding:23px}
+ .hero h1{font-size:42px}
+ .section{padding:0 13px;margin-top:43px}
+ .grid{gap:10px}
+ .product-img{height:135px}
+ .product-info{padding:11px}
+ .product-info h3{font-size:15px}
+ .price{font-size:13px}
+ .features{grid-template-columns:1fr}
+ .cart-float{right:13px;bottom:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <nav class="nav">
+  <a href="#" class="logo">TRUZDE <span>FAST FOOD.</span></a>
+  <div class="navlinks">
+   <a href="#home">Bosh sahifa</a>
+   <a href="#menu">Menyu</a>
+   <a href="#service">Xizmatlar</a>
+  </div>
+  <div class="nav-actions">
+   <button class="btn-outline" onclick="openAdmin()">Admin</button>
+   <button class="btn" onclick="openCart()">🛒 Savat <span id="navCount">0</span></button>
+  </div>
+ </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="hero-box">
+  <div class="hero-content">
+   <div class="eyebrow">PREMIUM FAST FOOD EXPERIENCE</div>
+   <h1>Haqiqiy ta'm.<br><span>Haqiqiy zavq.</span></h1>
+   <p>Sevimli taomlaringizni tanlang. Biz ularni yangi, issiq va mazali holatda sizga yetkazamiz.</p>
+   <button class="btn" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Menyuni ko‘rish →</button>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="menu">
+ <div class="section-head">
+  <div><h2>Bizning menyu</h2><p>Har bir luqmada alohida zavq.</p></div>
+ </div>
+ <div class="categories" id="categories"></div>
+ <div class="grid" id="products"></div>
+</section>
+
+<section class="section" id="service">
+ <div class="section-head">
+  <div><h2>Nega aynan Truzde?</h2><p>Siz uchun sifat va qulaylik.</p></div>
+ </div>
+ <div class="features">
+  <div class="feature"><div class="ico">🍔</div><h3>Yangi mahsulotlar</h3><p>Taomlar buyurtmangiz asosida tayyorlanadi.</p></div>
+  <div class="feature"><div class="ico">⚡</div><h3>Tezkor xizmat</h3><p>Buyurtmangizni imkon qadar tez tayyorlaymiz.</p></div>
+  <div class="feature"><div class="ico">💜</div><h3>Mehr bilan xizmat</h3><p>Har bir mijoz biz uchun muhim.</p></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <strong>TRUZDE FAST FOOD</strong><br>
+ Mazali ta'm — unutilmas taassurot.<br>
+ © 2026 Truzde Fast Food. Barcha huquqlar himoyalangan.
+</footer>
+
+<button class="cart-float" onclick="openCart()">🛒 Savat <span class="count" id="floatCount">0</span></button>
+
+<!-- CART -->
+<div class="overlay" id="cartModal">
+ <div class="modal">
+  <button class="close" onclick="closeModal('cartModal')">✕</button>
+  <h2>Sizning savatingiz</h2>
+  <div id="cartItems"></div>
+  <div class="total" id="cartTotal">Jami: 0 so‘m</div>
+  <button class="btn" onclick="checkout()">Buyurtma berish →</button>
+ </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="overlay" id="checkoutModal">
+ <div class="modal">
+  <button class="close" onclick="closeModal('checkoutModal')">✕</button>
+  <h2>Buyurtmani rasmiylashtirish</h2>
+  <form id="orderForm">
+   <label>Ismingiz</label>
+   <input id="customerName" required placeholder="Ismingizni kiriting">
+   <label>Telefon raqamingiz</label>
+   <input id="customerPhone" required type="tel" placeholder="+998 90 123 45 67">
+   <label>Buyurtmani olish usuli</label>
+   <select id="delivery" onchange="toggleAddress()">
+    <option value="Yetkazib berish">Yetkazib berish</option>
+    <option value="O‘zim olib ketaman">O‘zim olib ketaman</option>
+   </select>
+   <div id="addressBox">
+    <label>Manzilingiz</label>
+    <textarea id="address" rows="2" placeholder="Manzilni kiriting"></textarea>
+   </div>
+   <label>To‘lov turi</label>
+   <select id="payment">
+    <option>Naqd pul</option>
+    <option>Payme (keyinchalik ulanadi)</option>
+    <option>Click (keyinchalik ulanadi)</option>
+   </select>
+   <label>Qo‘shimcha izoh</label>
+   <textarea id="comment" rows="2" placeholder="Masalan: piyozsiz..."></textarea>
+   <button class="btn" type="submit">Buyurtmani tasdiqlash</button>
+  </form>
+ </div>
+</div>
+
+<!-- ADMIN -->
+<div class="overlay" id="adminModal">
+ <div class="modal">
+  <button class="close" onclick="closeModal('adminModal')">✕</button>
+  <h2>Admin panel</h2>
+  <div id="adminLogin">
+   <label>Admin paroli</label>
+   <input id="adminPassword" type="password" placeholder="Parol">
+   <button class="btn" onclick="loginAdmin()">Kirish</button>
+  </div>
+  <div id="adminContent" style="display:none">
+   <h3>Buyurtmalar</h3>
+   <div id="ordersList"></div>
+   <hr style="border-color:#ffffff20;margin:18px 0">
+   <h3>Yangi mahsulot qo‘shish</h3>
+   <input id="newName" placeholder="Mahsulot nomi">
+   <input id="newPrice" type="number" placeholder="Narxi (so‘m)">
+   <input id="newImage" placeholder="Rasm URL manzili">
+   <select id="newCategory">
+    <option>Burger</option><option>Lavash</option><option>Hot-dog</option>
+    <option>Fri</option><option>Pizza</option><option>Ichimlik</option>
+    <option>Desert</option>
+   </select>
+   <button class="btn" onclick="addProduct()">Mahsulot qo‘shish</button>
+   <div id="adminProducts" style="margin-top:15px"></div>
+   <button class="btn-outline" style="margin-top:15px;width:100%" onclick="logoutAdmin()">Admin paneldan chiqish</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const defaultProducts = [
+ {id:1,name:"Classic Burger",category:"Burger",price:32000,tag:"TOP",desc:"Yumshoq bulochka, mol go‘shti va maxsus sous.",image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700"},
+ {id:2,name:"Double Cheeseburger",category:"Burger",price:45000,tag:"HIT",desc:"Ikki qavat go‘sht va mazali pishloq.",image:"https://images.unsplash.com/photo-1553979459-d2229ba7433a?w=700"},
+ {id:3,name:"Chicken Burger",category:"Burger",price:29000,tag:"",desc:"Qarsildoq tovuq filesi va yangi sabzavotlar.",image:"https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700"},
+ {id:4,name:"Max Lavash",category:"Lavash",price:35000,tag:"TOP",desc:"Mazali go‘sht, yangi sabzavot va sous.",image:"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=700"},
+ {id:5,name:"Chicken Lavash",category:"Lavash",price:30000,tag:"",desc:"Tovuq go‘shti bilan maxsus lavash.",image:"https://images.unsplash.com/photo-1561651823-34feb02250e4?w=700"},
+ {id:6,name:"Hot Dog",category:"Hot-dog",price:22000,tag:"",desc:"Sosiska, maxsus sous va yumshoq non.",image:"https://images.unsplash.com/photo-1612392062126-2f1f5b2b1f3d?w=700"},
+ {id:7,name:"French Fries",category:"Fri",price:18000,tag:"",desc:"Oltinrang va qarsildoq kartoshka fri.",image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700"},
+ {id:8,name:"Cheese Fries",category:"Fri",price:25000,tag:"",desc:"Pishloqli maxsus fri.",image:"https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=700"},
+ {id:9,name:"Pepperoni Pizza",category:"Pizza",price:65000,tag:"",desc:"Pishloq, pomidor sousi va pepperoni.",image:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700"},
+ {id:10,name:"Cola",category:"Ichimlik",price:10000,tag:"",desc:"Sovuq va tetiklashtiruvchi ichimlik.",image:"https://images.unsplash.com/photo-1554866585-cd94860890b7?w=700"},
+ {id:11,name:"Milkshake",category:"Ichimlik",price:22000,tag:"",desc:"Mayin va mazali milkshake.",image:"https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=700"},
+ {id:12,name:"Chocolate Dessert",category:"Desert",price:27000,tag:"",desc:"Shokoladli shirin desert.",image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"}
+];
+
+let products = JSON.parse(localStorage.getItem("truzde_products")) || defaultProducts;
+let cart = JSON.parse(localStorage.getItem("truzde_cart")) || {};
+let orders = JSON.parse(localStorage.getItem("truzde_orders")) || [];
+let activeCategory = "Hammasi";
+
+const money = n => Number(n).toLocaleString("uz-UZ")+" so‘m";
+const save = () => {
+ localStorage.setItem("truzde_products",JSON.stringify(products));
+ localStorage.setItem("truzde_cart",JSON.stringify(cart));
+ localStorage.setItem("truzde_orders",JSON.stringify(orders));
+};
+
+function renderCategories(){
+ const cats=["Hammasi",...new Set(products.map(p=>p.category))];
+ document.getElementById("categories").innerHTML=cats.map(c=>
+ `<button class="cat ${c===activeCategory?'active':''}" onclick="filterCategory('${c}')">${c}</button>`
+ ).join("");
+}
+function filterCategory(c){activeCategory=c;renderCategories();renderProducts()}
+function renderProducts(){
+ const list=products.filter(p=>activeCategory==="Hammasi"||p.category===activeCategory);
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+ <article class="product">
+  <div class="product-img">
+   <img src="${safe(p.image)}" alt="${safe(p.name)}" loading="lazy"
+    onerror="this.src='https://placehold.co/600x400/21182d/ffffff?text=Truzde+Food'">
+   ${p.tag?`<span class="product-tag">${safe(p.tag)}</span>`:""}
+  </div>
+  <div class="product-info">
+   <h3>${safe(p.name)}</h3><p>${safe(p.desc||"Mazali Truzde taomi.")}</p>
+   <div class="product-bottom"><span class="price">${money(p.price)}</span>
+   <button class="add" onclick="addCart(${p.id})">+</button></div>
+  </div>
+ </article>`).join(""):'<p class="empty">Bu kategoriyada hozircha mahsulot yo‘q.</p>';
+}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function addCart(id){
+ cart[id]=(cart[id]||0)+1;save();updateCounts();
+}
+function updateCounts(){
+ const n=Object.values(cart).reduce((a,b)=>a+b,0);
+ document.getElementById("navCount").textContent=n;
+ document.getElementById("floatCount").textContent=n;
+}
+function openCart(){
+ renderCart();document.getElementById("cartModal").classList.add("show");
+}
+function renderCart(){
+ const items=products.filter(p=>cart[p.id]);
+ const box=document.getElementById("cartItems");
+ if(!items.length){box.innerHTML='<p class="empty">Savatingiz hozircha bo‘sh.</p>'}
+ else box.innerHTML=items.map(p=>`
+ <div class="cart-item">
+  <div><b>${safe(p.name)}</b><br><span style="color:#b99ae0">${money(p.price)} × ${cart[p.id]}</span></div>
+  <div><b>${money(p.price*cart[p.id])}</b><br>
+  <button onclick="changeQty(${p.id},-1)">−</button>
+  <button onclick="changeQty(${p.id},1)">+</button>
+  </div>
+ </div>`).join("");
+ document.getElementById("cartTotal").textContent="Jami: "+money(total());
+}
+function total(){return products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0)}
+function changeQty(id,n){
+ cart[id]=(cart[id]||0)+n;if(cart[id]<=0)delete cart[id];
+ save();updateCounts();renderCart();
+}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function checkout(){
+ if(!Object.keys(cart).length){alert("Avval savatga mahsulot qo‘shing.");return}
+ closeModal("cartModal");document.getElementById("checkoutModal").classList.add("show");
+}
+function toggleAddress(){
+ const pickup=document.getElementById("delivery").value==="O‘zim olib ketaman";
+ document.getElementById("addressBox").style.display=pickup?"none":"block";
+ document.getElementById("address").required=!pickup;
+}
+document.getElementById("orderForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const order={
+  id:Date.now(),
+  name:document.getElementById("customerName").value.trim(),
+  phone:document.getElementById("customerPhone").value.trim(),
+  delivery:document.getElementById("delivery").value,
+  address:document.getElementById("address").value.trim(),
+  payment:document.getElementById("payment").value,
+  comment:document.getElementById("comment").value.trim(),
+  items:products.filter(p=>cart[p.id]).map(p=>({name:p.name,qty:cart[p.id],price:p.price})),
+  total:total(),status:"Yangi",date:new Date().toLocaleString("uz-UZ")
+ };
+ orders.unshift(order);save();
+ cart={};save();updateCounts();
+ closeModal("checkoutModal");e.target.reset();toggleAddress();
+ alert("Buyurtmangiz qabul qilindi! Tez orada siz bilan bog‘lanamiz.");
+});
+
+// ADMIN DEMO
+function openAdmin(){
+ document.getElementById("adminModal").classList.add("show");
+}
+function loginAdmin(){
+ // Demo parol. Haqiqiy xavfsiz admin uchun server autentifikatsiyasi kerak.
+ if(document.getElementById("adminPassword").value==="Truzde2026!"){
+  document.getElementById("adminLogin").style.display="none";
+  document.getElementById("adminContent").style.display="block";
+  renderAdmin();
+ }else alert("Parol noto‘g‘ri!");
+}
+function logoutAdmin(){
+ document.getElementById("adminLogin").style.display="block";
+ document.getElementById("adminContent").style.display="none";
+ document.getElementById("adminPassword").value="";
+}
+function renderAdmin(){
+ document.getElementById("ordersList").innerHTML=orders.length?orders.map(o=>`
+ <div class="admin-row">
+  <b>Buyurtma #${o.id.toString().slice(-6)} — ${safe(o.name)}</b><br>
+  ${safe(o.phone)} | ${safe(o.delivery)}<br>
+  ${safe(o.address)}<br>
+  ${o.items.map(i=>safe(i.name)+" × "+i.qty).join(", ")}<br>
+  <b>${money(o.total)}</b> — ${safe(o.status)}<br>
+  <button onclick="finishOrder(${o.id})">Bajarildi</button>
+  <button onclick="deleteOrder(${o.id})">O‘chirish</button>
+ </div>`).join(""):'<p class="empty">Hozircha buyurtmalar yo‘q.</p>';
+ document.getElementById("adminProducts").innerHTML=products.map(p=>`
+ <div class="admin-row">${safe(p.name)} — ${money(p.price)}
+ <button onclick="deleteProduct(${p.id})">O‘chirish</button></div>`).join("");
+}
+function finishOrder(id){
+ orders=orders.map(o=>o.id===id?{...o,status:"Bajarildi"}:o);save();renderAdmin();
+}
+function deleteOrder(id){orders=orders.filter(o=>o.id!==id);save();renderAdmin()}
+function deleteProduct(id){
+ if(!confirm("Mahsulotni o‘chirasizmi?"))return;
+ products=products.filter(p=>p.id!==id);delete cart[id];save();
+ renderCategories();renderProducts();renderAdmin();updateCounts();
+}
+function addProduct(){
+ const name=document.getElementById("newName").value.trim();
+ const price=Number(document.getElementById("newPrice").value);
+ const image=document.getElementById("newImage").value.trim();
+ const category=document.getElementById("newCategory").value;
+ if(!name||price<=0||!image){alert("Barcha maydonlarni to‘ldiring.");return}
+ products.push({id:Date.now(),name,price,image,category,desc:"Yangi Truzde mahsuloti.",tag:"NEW"});
+ save();renderCategories();renderProducts();renderAdmin();
+ document.getElementById("newName").value="";
+ document.getElementById("newPrice").value="";
+ document.getElementById("newImage").value="";
+ alert("Mahsulot qo‘shildi!");
+}
+
+document.querySelectorAll(".overlay").forEach(el=>{
+ el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show")});
+});
+renderCategories();renderProducts();updateCounts();toggleAddress();
+</script>
+</body>
+</html>
