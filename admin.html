@@ -1,615 +1,80 @@
-
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d0914">
-<title>Truzde Admin</title>
-
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#0d0914;color:white;
- font-family:Arial,sans-serif;
-}
-:root{
- --purple:#9855ed;
- --panel:#191421;
- --line:#30263c;
- --muted:#aaa0b7;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-
-#login{
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:18px;
-}
-.login-card{
- width:100%;max-width:410px;
- background:#191521;
- border:1px solid #352a42;
- border-radius:22px;
- padding:28px;
- box-shadow:0 15px 60px #0005;
-}
-.logo{font-size:27px;font-weight:900;letter-spacing:-1px}
-.logo span{color:#b98aff}
-.subtitle{font-size:12px;color:var(--muted);margin:12px 0}
-h2{font-size:22px;margin:12px 0 24px}
-label{font-size:12px;color:#d1c6dc}
-input{
- display:block;width:100%;
- padding:14px;margin:8px 0 17px;
- background:#251d30;color:white;
- border:1px solid #392c48;
- border-radius:11px;outline:none;
-}
-input:focus{border-color:#a56aff}
-.primary{
- width:100%;padding:14px;
- color:white;font-weight:bold;
- border:0;border-radius:11px;
- background:linear-gradient(120deg,#a65aff,#7038cb);
-}
-.primary:disabled{opacity:.6;cursor:wait}
-.message{
- font-size:12px;line-height:1.6;
- margin-top:15px;color:#ffb6b6;
- overflow-wrap:anywhere;
-}
-#dashboard{padding:22px;max-width:1200px;margin:auto}
-.topbar{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;margin-bottom:25px;
-}
-.logout{
- background:#30243e;border:1px solid #514064;
- color:white;border-radius:9px;padding:10px 15px;
-}
-.stats{
- display:grid;grid-template-columns:repeat(4,1fr);
- gap:13px;margin:22px 0;
-}
-.stat{
- background:var(--panel);border:1px solid var(--line);
- border-radius:15px;padding:19px;
-}
-.stat small{color:var(--muted)}
-.stat b{display:block;font-size:23px;margin-top:10px}
-.panel{
- background:var(--panel);border:1px solid var(--line);
- border-radius:16px;padding:20px;margin-bottom:18px;
-}
-.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0}
-.tab{
- background:#211a2a;color:#c8bbd4;
- border:1px solid var(--line);border-radius:10px;
- padding:12px 17px;white-space:nowrap;
-}
-.tab.active{background:#713ab1;color:white}
-.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.item{padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
-.muted{color:var(--muted);font-size:12px}
-.badge{
- background:#342345;color:#d6b5ff;
- border-radius:20px;padding:5px 9px;font-size:11px;
-}
-select{
- width:100%;padding:12px;background:#251d30;
- color:white;border:1px solid var(--line);
- border-radius:10px;margin:10px 0;
-}
-.secondary{
- background:#30243e;color:white;
- border:1px solid #514064;padding:9px 13px;
- border-radius:9px;
-}
-.danger{background:#702e46;color:white;border:0;border-radius:8px;padding:8px 11px}
-section{margin-bottom:20px}
-@media(max-width:700px){
- #dashboard{padding:14px}
- .stats{grid-template-columns:repeat(2,1fr)}
- .login-card{padding:23px}
- .topbar{align-items:flex-start}
-}
-</style>
-</head>
-
-<body>
-
-<!-- LOGIN -->
-<div id="login">
- <div class="login-card">
-  <div class="logo">TRUZDE <span>ADMIN</span></div>
-  <div class="subtitle">Administrator boshqaruv tizimi</div>
-  <h2>Tizimga kirish</h2>
-
-  <form id="loginForm">
-   <label>Email manzilingiz</label>
-   <input id="email" type="email"
-    placeholder="Admin email" autocomplete="username" required>
-
-   <label>Parol</label>
-   <input id="password" type="password"
-    placeholder="Admin paroli" autocomplete="current-password" required>
-
-   <button id="loginBtn" class="primary" type="submit">
-    Kirish →
-   </button>
-  </form>
-
-  <div id="loginMessage" class="message" role="alert"></div>
- </div>
-</div>
-
-<!-- DASHBOARD -->
-<div id="dashboard" class="hidden">
-
- <div class="topbar">
-  <div>
-   <div class="logo">TRUZDE <span>ADMIN.</span></div>
-   <div class="muted">Boshqaruv paneli</div>
-  </div>
-  <button class="logout" id="logoutBtn">Chiqish</button>
- </div>
-
- <div class="stats">
-  <div class="stat"><small>Buyurtmalar</small><b id="ordersCount">0</b></div>
-  <div class="stat"><small>Yangi buyurtmalar</small><b id="newCount">0</b></div>
-  <div class="stat"><small>Mahsulotlar</small><b id="productsCount">0</b></div>
-  <div class="stat"><small>Umumiy savdo</small><b id="salesCount">0</b></div>
- </div>
-
- <div class="tabs">
-  <button class="tab active" data-tab="orders">Buyurtmalar</button>
-  <button class="tab" data-tab="products">Mahsulotlar</button>
-  <button class="tab" data-tab="categories">Kategoriyalar</button>
- </div>
-
- <section id="orders" class="panel">
-  <div class="row">
-   <h2>Buyurtmalar</h2>
-   <button class="secondary" id="refreshOrders">Yangilash ↻</button>
-  </div>
-  <div id="ordersList">Yuklanmoqda...</div>
- </section>
-
- <section id="products" class="panel hidden">
-  <h2>Mahsulot qo‘shish</h2>
-
-  <label>Mahsulot nomi</label>
-  <input id="pName" placeholder="Lavash sirli">
-
-  <label>Tavsif</label>
-  <input id="pDesc" placeholder="Mahsulot haqida">
-
-  <label>Asosiy kategoriya</label>
-  <input id="pCategory" placeholder="Lavash">
-
-  <label>Ichki kategoriya</label>
-  <select id="pSubcategory">
-   <option value="">Tanlanmagan</option>
-  </select>
-
-  <label>Narxi (so‘m)</label>
-  <input id="pPrice" type="number" placeholder="35000">
-
-  <label>Rasm URL</label>
-  <input id="pImage" placeholder="https://...">
-
-  <button class="primary" id="addProductBtn">Mahsulot qo‘shish</button>
-
-  <h2 style="margin-top:30px">Mavjud mahsulotlar</h2>
-  <div id="productsList"></div>
- </section>
-
- <section id="categories" class="panel hidden">
-  <h2>Ichki kategoriya yaratish</h2>
-
-  <label>Asosiy kategoriya</label>
-  <input id="parentName" placeholder="Lavash">
-
-  <label>Ichki kategoriya</label>
-  <input id="subName" placeholder="Lavash sirli">
-
-  <button class="primary" id="addCategoryBtn">Kategoriya qo‘shish</button>
-
-  <h2 style="margin-top:30px">Kategoriyalar</h2>
-  <div id="categoriesList"></div>
- </section>
-
- <p class="muted">Truzde Fast Food © 2026</p>
-</div>
-
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Truzde admin</title>
+<header><h1>Admin panel</h1></header><main>
+<form id="login"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Parol" required><button class="main">Kirish</button></form>
+<div id="panel" hidden>
+<h2>Mahsulot</h2><form id="f"><input name="name" placeholder="Nomi" required><input name="category" placeholder="Turkum (Lavash, Ichimlik...)" required>
+<textarea name="description" placeholder="Tasnifi"></textarea><input name="price" type="number" min="1" placeholder="Narxi, so‘m" required>
+<input name="stock" type="number" min="0" placeholder="Nechta bor" required><input id="file" type="file" accept="image/*">
+<button class="main">Saqlash</button> <button type="reset">Tozalash</button></form><div id="list"></div>
+<h2>Buyurtmalar</h2><div id="orders"></div></div></main>
+<script src="app.js"></script>
 <script>
-"use strict";
-
-/* SUPABASE SOZLAMALARI */
-const SUPABASE_URL = "https://vjcwjqfoqsanrobdgpfz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_FMKQE3rNlKoKCFVlsobn0A_a59z8aLt";
-
-let db = null;
-let products = [];
-let orders = [];
-let subcategories = [];
-
-const $ = id => document.getElementById(id);
-
-const money = n =>
- Number(n || 0).toLocaleString("uz-UZ") + " so‘m";
-
-function safe(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
+let all=[],edit=null;const S=["Yangi","Qabul qilindi","Tayyorlanmoqda","Yetkazilmoqda","Bajarildi","Bekor qilindi"];
+const fail=r=>{if(r.error)alert(r.error.message);return r.error};
+async function start(){
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ const {data}=await db.rpc("is_admin");if(!data){await db.auth.signOut();return alert("Siz admin emassiz")}
+ login.hidden=true;panel.hidden=false;load();setInterval(load,20000)
 }
-
-function showMessage(message){
- $("loginMessage").textContent = message;
+login.onsubmit=async e=>{e.preventDefault();if(!fail(await db.auth.signInWithPassword({email:em.value,password:pw.value})))start()};
+async function load(){
+ if(document.activeElement.tagName=="SELECT")return;
+ const a=await db.from("products").select("*").order("id"),o=await db.from("orders").select("*,x:id").order("created_at",{ascending:false}).limit(50);
+ if(fail(a)||fail(o))return;all=a.data;
+ list.innerHTML=all.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br>${som(p.price)}, qoldi: ${p.stock}</span><span><button onclick="pick(${p.id})">Tahrirlash</button> <button onclick="del(${p.id})">O‘chirish</button></span></div>`).join("");
+ orders.innerHTML=o.data.map(r=>`<div class="row"><span><b>${esc(r.customer_name)}</b> ${esc(r.phone)}<br>${esc(r.address)} ${esc(r.comment)}<br>${som(r.total)}</span><select style="width:150px" onchange="stat(${r.id},this.value)">${S.map(s=>`<option ${s==r.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"Buyurtma yo‘q."
 }
-
-function showDashboard(){
- $("login").classList.add("hidden");
- $("dashboard").classList.remove("hidden");
-}
-
-function showLogin(){
- $("dashboard").classList.add("hidden");
- $("login").classList.remove("hidden");
-}
-
-function setLoading(loading){
- $("loginBtn").disabled = loading;
- $("loginBtn").textContent = loading ? "Tekshirilmoqda..." : "Kirish →";
-}
-
-/* ADMIN HUQUQINI TEKSHIRISH */
-async function checkAdmin(user){
- const {data,error} = await db
-  .from("admin_users")
-  .select("user_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
-
- if(error) throw new Error("Admin huquqini tekshirish xatosi: "+error.message);
- if(!data) throw new Error("Bu akkauntga administrator huquqi berilmagan.");
-
- return true;
-}
-
-/* LOGIN */
-async function login(event){
- event.preventDefault();
- showMessage("");
-
- if(!db){
-  showMessage("Supabase ulanishi tayyor emas. Sahifani yangilang.");
-  return;
- }
-
- const email = $("email").value.trim();
- const password = $("password").value;
-
- if(!email || !password){
-  showMessage("Email va parolni kiriting.");
-  return;
- }
-
- setLoading(true);
-
- try{
-  const {data,error} = await db.auth.signInWithPassword({
-   email,password
-  });
-
-  if(error) throw error;
-
-  try{
-   await checkAdmin(data.user);
-  }catch(adminError){
-   await db.auth.signOut();
-   throw adminError;
-  }
-
-  showDashboard();
-  showMessage("");
-  await refreshAll();
-
- }catch(error){
-  showMessage("Xatolik: "+error.message);
- }finally{
-  setLoading(false);
- }
-}
-
-/* LOGOUT */
-async function logout(){
- await db.auth.signOut();
- showLogin();
- $("password").value="";
- showMessage("");
-}
-
-/* TABS */
-function showTab(name){
- ["orders","products","categories"].forEach(id=>{
-  $(id).classList.toggle("hidden",id!==name);
- });
-
- document.querySelectorAll(".tab").forEach(button=>{
-  button.classList.toggle("active",button.dataset.tab===name);
- });
-}
-
-/* MAHSULOTLAR */
-async function loadProducts(){
- const {data,error} = await db
-  .from("products")
-  .select("*")
-  .order("id",{ascending:false});
-
- if(error) throw error;
-
- products = data || [];
-
- $("productsList").innerHTML = products.map(p=>`
-  <div class="item">
-   <b>${safe(p.name)}</b>
-   <div class="muted">${safe(p.category)} · ${money(p.price)}</div>
-   <div style="margin-top:8px">
-    <button class="secondary" onclick="editProduct(${p.id})">Narxni o‘zgartirish</button>
-    <button class="danger" onclick="deleteProduct(${p.id})">O‘chirish</button>
-   </div>
-  </div>
- `).join("") || "Mahsulotlar mavjud emas.";
-
- $("productsCount").textContent = products.length;
-}
-
-/* KATEGORIYALAR */
-async function loadCategories(){
- const {data,error} = await db
-  .from("product_subcategories")
-  .select("*")
-  .order("sort_order");
-
- if(error) throw error;
-
- subcategories = data || [];
-
- $("categoriesList").innerHTML = subcategories.map(s=>`
-  <div class="item">
-   <b>${safe(s.parent_category)}</b>
-   <div class="muted">${safe(s.name)}</div>
-   <button class="danger" style="margin-top:7px"
-    onclick="deleteCategory(${s.id})">O‘chirish</button>
-  </div>
- `).join("") || "Hozircha kategoriya yo‘q.";
-
- const parent = $("pCategory").value.trim();
-
- $("pSubcategory").innerHTML =
-  '<option value="">Tanlanmagan</option>' +
-  subcategories
-   .filter(s=>s.parent_category===parent)
-   .map(s=>`<option value="${s.id}">${safe(s.name)}</option>`)
-   .join("");
-}
-
-async function addCategory(){
- const parent = $("parentName").value.trim();
- const name = $("subName").value.trim();
-
- if(!parent || !name) return alert("Ikkala maydonni to‘ldiring.");
-
- const {error} = await db.from("product_subcategories").insert({
-  parent_category:parent,
-  name:name
- });
-
- if(error) return alert(error.message);
-
- $("parentName").value="";
- $("subName").value="";
- await loadCategories();
- alert("Kategoriya qo‘shildi!");
-}
-
-async function deleteCategory(id){
- if(!confirm("Kategoriyani o‘chirasizmi?")) return;
-
- const {error} = await db
-  .from("product_subcategories")
-  .delete()
-  .eq("id",id);
-
- if(error) return alert(error.message);
-
- await loadCategories();
-}
-
-/* YANGI MAHSULOT */
-async function addProduct(){
- const name = $("pName").value.trim();
- const category = $("pCategory").value.trim();
- const price = Number($("pPrice").value);
- const image = $("pImage").value.trim();
- const sub = $("pSubcategory").value;
-
- if(!name || !category || price<=0 || !image){
-  return alert("Barcha kerakli maydonlarni to‘ldiring.");
- }
-
- const {error} = await db.from("products").insert({
-  name,
-  category,
-  price,
-  image,
-  description:$("pDesc").value.trim(),
-  subcategory_id:sub ? Number(sub) : null,
-  is_available:true
- });
-
- if(error) return alert("Mahsulot xatosi: "+error.message);
-
- ["pName","pDesc","pCategory","pPrice","pImage"].forEach(id=>{
-  $(id).value="";
- });
-
- await loadProducts();
- alert("Mahsulot muvaffaqiyatli qo‘shildi!");
-}
-
-/* MAHSULOT NARXINI O‘ZGARTIRISH */
-async function editProduct(id){
- const p = products.find(x=>x.id===id);
- if(!p) return;
-
- const value = prompt("Yangi narxni kiriting:",p.price);
- if(value===null) return;
-
- const price = Number(value);
- if(price<=0) return alert("Narx noto‘g‘ri.");
-
- const {error} = await db.from("products")
-  .update({price}).eq("id",id);
-
- if(error) return alert(error.message);
-
- await loadProducts();
-}
-
-/* MAHSULOTNI O‘CHIRISH */
-async function deleteProduct(id){
- if(!confirm("Mahsulotni o‘chirishni tasdiqlaysizmi?")) return;
-
- const {error} = await db.from("products").delete().eq("id",id);
-
- if(error) return alert(error.message);
-
- await loadProducts();
-}
-
-/* BUYURTMALAR */
-async function loadOrders(){
- const {data,error} = await db.from("orders")
-  .select("*")
-  .order("created_at",{ascending:false});
-
- if(error) throw error;
-
- orders = data || [];
-
- $("ordersList").innerHTML = orders.map(o=>`
-  <div class="item">
-   <div class="row">
-    <b>Buyurtma #${o.id}</b>
-    <span class="badge">${safe(o.status)}</span>
-   </div>
-   <p>${safe(o.customer_name)} · ${safe(o.phone)}</p>
-   <p class="muted">${safe(o.delivery_type)} · ${safe(o.address||"Olib ketish")}</p>
-   <b>${money(o.total)}</b>
-   <p class="muted">${safe(o.payment_method||"")} · ${safe(o.comment||"")}</p>
-   <select id="status_${o.id}">
-    ${["Yangi","Qabul qilindi","Tayyorlanmoqda","Yetkazilmoqda","Bajarildi","Bekor qilindi"].map(s=>
-     `<option ${s===o.status?"selected":""}>${s}</option>`
-    ).join("")}
-   </select>
-   <button class="primary" onclick="updateOrder(${o.id})">Holatni saqlash</button>
-  </div>
- `).join("") || "Hozircha buyurtmalar mavjud emas.";
-
- $("ordersCount").textContent = orders.length;
- $("newCount").textContent = orders.filter(o=>o.status==="Yangi").length;
- $("salesCount").textContent = money(
-  orders.filter(o=>o.status!=="Bekor qilindi")
-   .reduce((sum,o)=>sum+Number(o.total),0)
- );
-}
-
-async function updateOrder(id){
- const status = $("status_"+id).value;
-
- const {error} = await db.from("orders")
-  .update({status}).eq("id",id);
-
- if(error) return alert(error.message);
-
- await loadOrders();
- alert("Buyurtma holati yangilandi!");
-}
-
-/* UMUMIY YUKLASH */
-async function refreshAll(){
- try{
-  await Promise.all([
-   loadProducts(),
-   loadCategories(),
-   loadOrders()
-  ]);
- }catch(error){
-  alert("Ma'lumotlarni yuklashda xatolik: "+error.message);
- }
-}
-
-/* TUGMALARNI ULASH */
-$("loginForm").addEventListener("submit",login);
-$("logoutBtn").addEventListener("click",logout);
-$("refreshOrders").addEventListener("click",loadOrders);
-$("addProductBtn").addEventListener("click",addProduct);
-$("addCategoryBtn").addEventListener("click",addCategory);
-
-document.querySelectorAll(".tab").forEach(button=>{
- button.addEventListener("click",()=>{
-  showTab(button.dataset.tab);
- });
-});
-
-$("pCategory").addEventListener("input",()=>{
- const parent = $("pCategory").value.trim();
- $("pSubcategory").innerHTML =
-  '<option value="">Tanlanmagan</option>' +
-  subcategories.filter(s=>s.parent_category===parent)
-  .map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join("");
-});
-
-/* SUPABASE NI ISHGA TUSHIRISH */
-async function initialize(){
- try{
-  if(!window.supabase){
-   throw new Error("Supabase kutubxonasi yuklanmadi. Internetni tekshiring.");
-  }
-
-  if(SUPABASE_URL.includes("PROJECT_URL") ||
-     SUPABASE_KEY.includes("PUBLISHABLE_KEY")){
-   throw new Error("Supabase URL yoki Publishable key kiritilmagan.");
-  }
-
-  db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-  const {data,error} = await db.auth.getSession();
-  if(error) throw error;
-
-  if(data.session){
-   await checkAdmin(data.session.user);
-   showDashboard();
-   await refreshAll();
-  }
-
- }catch(error){
-  showMessage(error.message);
- }
-}
-
-initialize();
+function pick(id){edit=id;const p=all.find(x=>x.id==id);for(const k of ["name","category","description","price","stock"])f.elements[k].value=p[k]??"";f.scrollIntoView()}
+f.onreset=()=>edit=null;
+f.onsubmit=async e=>{
+ e.preventDefault();const v=Object.fromEntries(new FormData(f)),img=$("file").files[0];
+ if(!edit&&!img)return alert("Rasm tanlang");
+ if(img){const path=Date.now()+"."+img.name.split(".").pop();if(fail(await db.storage.from("products").upload(path,img)))return;v.image=db.storage.from("products").getPublicUrl(path).data.publicUrl}
+ const t=db.from("products");
+ if(!fail(await(edit?t.update(v).eq("id",edit):t.insert({...v,is_available:true})))){f.reset();load()}
+};
+async function del(id){if(confirm("O‘chirilsinmi?")&&!fail(await db.from("products").delete().eq("id",id)))load()}
+async function stat(id,status){fail(await db.from("orders").update({status}).eq("id",id));document.activeElement.blur();load()}
+start();
 </script>
-</body>
-</html>
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Truzde admin</title>
+<header><h1>Admin panel</h1></header><main>
+<form id="login"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Parol" required><button class="main">Kirish</button></form>
+<div id="panel" hidden>
+<h2>Mahsulot</h2><form id="f"><input name="name" placeholder="Nomi" required><input name="category" placeholder="Turkum (Lavash, Ichimlik...)" required>
+<textarea name="description" placeholder="Tasnifi"></textarea><input name="price" type="number" min="1" placeholder="Narxi, so‘m" required>
+<input name="stock" type="number" min="0" placeholder="Nechta bor" required><input id="file" type="file" accept="image/*">
+<button class="main">Saqlash</button> <button type="reset">Tozalash</button></form><div id="list"></div>
+<h2>Buyurtmalar</h2><div id="orders"></div></div></main>
+<script src="app.js"></script>
+<script>
+let all=[],edit=null;const S=["Yangi","Qabul qilindi","Tayyorlanmoqda","Yetkazilmoqda","Bajarildi","Bekor qilindi"];
+const fail=r=>{if(r.error)alert(r.error.message);return r.error};
+async function start(){
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ const {data}=await db.rpc("is_admin");if(!data){await db.auth.signOut();return alert("Siz admin emassiz")}
+ login.hidden=true;panel.hidden=false;load();setInterval(load,20000)
+}
+login.onsubmit=async e=>{e.preventDefault();if(!fail(await db.auth.signInWithPassword({email:em.value,password:pw.value})))start()};
+async function load(){
+ if(document.activeElement.tagName=="SELECT")return;
+ const a=await db.from("products").select("*").order("id"),o=await db.from("orders").select("*,x:id").order("created_at",{ascending:false}).limit(50);
+ if(fail(a)||fail(o))return;all=a.data;
+ list.innerHTML=all.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br>${som(p.price)}, qoldi: ${p.stock}</span><span><button onclick="pick(${p.id})">Tahrirlash</button> <button onclick="del(${p.id})">O‘chirish</button></span></div>`).join("");
+ orders.innerHTML=o.data.map(r=>`<div class="row"><span><b>${esc(r.customer_name)}</b> ${esc(r.phone)}<br>${esc(r.address)} ${esc(r.comment)}<br>${som(r.total)}</span><select style="width:150px" onchange="stat(${r.id},this.value)">${S.map(s=>`<option ${s==r.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"Buyurtma yo‘q."
+}
+function pick(id){edit=id;const p=all.find(x=>x.id==id);for(const k of ["name","category","description","price","stock"])f.elements[k].value=p[k]??"";f.scrollIntoView()}
+f.onreset=()=>edit=null;
+f.onsubmit=async e=>{
+ e.preventDefault();const v=Object.fromEntries(new FormData(f)),img=$("file").files[0];
+ if(!edit&&!img)return alert("Rasm tanlang");
+ if(img){const path=Date.now()+"."+img.name.split(".").pop();if(fail(await db.storage.from("products").upload(path,img)))return;v.image=db.storage.from("products").getPublicUrl(path).data.publicUrl}
+ const t=db.from("products");
+ if(!fail(await(edit?t.update(v).eq("id",edit):t.insert({...v,is_available:true})))){f.reset();load()}
+};
+async function del(id){if(confirm("O‘chirilsinmi?")&&!fail(await db.from("products").delete().eq("id",id)))load()}
+async function stat(id,status){fail(await db.from("orders").update({status}).eq("id",id));document.activeElement.blur();load()}
+start();
+</script>
