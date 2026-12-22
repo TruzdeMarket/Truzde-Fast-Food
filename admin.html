@@ -1,0 +1,61 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;600&display=swap');
+:root{--bg:#fff;--ink:#231815;--red:#d92d20;--sun:#ffc933;--soft:#f3f1ef}
+*{box-sizing:border-box}body{margin:0;font:16px Onest,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{background:var(--red);color:#fff;padding:22px 16px;border-radius:0 0 28px 28px}h1,h2{font-family:Unbounded,sans-serif;margin:0 0 6px}h1{font-size:26px}h2{font-size:18px}
+main{max-width:900px;margin:auto;padding:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+button{font:600 15px Onest,sans-serif;border:0;border-radius:99px;padding:10px 16px;background:var(--soft);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.on,.main{background:var(--sun)}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:6px}.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:var(--soft)}
+.card small{opacity:.7;flex:1}.price{font:600 15px Unbounded,sans-serif;color:var(--red)}
+input,textarea,select{width:100%;font:inherit;padding:12px;margin:5px 0;border:2px solid var(--soft);border-radius:14px}
+#bar{position:fixed;left:12px;right:12px;bottom:12px;padding:16px;background:var(--ink);color:#fff}
+dialog{border:0;border-radius:24px;width:min(460px,94vw);padding:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Truzde admin</title>
+<header><h1>Admin panel</h1></header><main>
+<form id="login"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Parol" required><button class="main">Kirish</button></form>
+<div id="panel" hidden>
+<h2>Mahsulot</h2><form id="f"><input name="name" placeholder="Nomi" required><input name="category" placeholder="Turkum (Lavash, Ichimlik...)" required>
+<textarea name="description" placeholder="Tasnifi"></textarea><input name="price" type="number" min="1" placeholder="Narxi, so‘m" required>
+<input name="stock" type="number" min="0" placeholder="Nechta bor" required><input id="file" type="file" accept="image/*">
+<button class="main">Saqlash</button> <button type="reset">Tozalash</button></form><div id="list"></div>
+<h2>Buyurtmalar</h2><div id="orders"></div></div></main>
+<script>
+const db=supabase.createClient("https://vjcwjqfoqsanrobdgpfz.supabase.co","sb_publishable_FMKQE3rNlKoKCFVlsobn0A_a59z8aLt");
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const som=n=>Number(n).toLocaleString("ru-RU")+" so‘m";
+</script>
+<script>
+let all=[],edit=null;const S=["Yangi","Qabul qilindi","Tayyorlanmoqda","Yetkazilmoqda","Bajarildi","Bekor qilindi"];
+const fail=r=>{if(r.error)alert(r.error.message);return r.error};
+async function start(){
+ const {data:{session}}=await db.auth.getSession();if(!session)return;
+ const {data}=await db.rpc("is_admin");if(!data){await db.auth.signOut();return alert("Siz admin emassiz")}
+ login.hidden=true;panel.hidden=false;load();setInterval(load,20000)
+}
+login.onsubmit=async e=>{e.preventDefault();if(!fail(await db.auth.signInWithPassword({email:em.value,password:pw.value})))start()};
+async function load(){
+ if(document.activeElement.tagName=="SELECT")return;
+ const a=await db.from("products").select("*").order("id"),o=await db.from("orders").select("*,x:id").order("created_at",{ascending:false}).limit(50);
+ if(fail(a)||fail(o))return;all=a.data;
+ list.innerHTML=all.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><br>${som(p.price)}, qoldi: ${p.stock}</span><span><button onclick="pick(${p.id})">Tahrirlash</button> <button onclick="del(${p.id})">O‘chirish</button></span></div>`).join("");
+ orders.innerHTML=o.data.map(r=>`<div class="row"><span><b>${esc(r.customer_name)}</b> ${esc(r.phone)}<br>${esc(r.address)} ${esc(r.comment)}<br>${som(r.total)}</span><select style="width:150px" onchange="stat(${r.id},this.value)">${S.map(s=>`<option ${s==r.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"Buyurtma yo‘q."
+}
+function pick(id){edit=id;const p=all.find(x=>x.id==id);for(const k of ["name","category","description","price","stock"])f.elements[k].value=p[k]??"";f.scrollIntoView()}
+f.onreset=()=>edit=null;
+f.onsubmit=async e=>{
+ e.preventDefault();const v=Object.fromEntries(new FormData(f)),img=$("file").files[0];
+ if(!edit&&!img)return alert("Rasm tanlang");
+ if(img){const path=Date.now()+"."+img.name.split(".").pop();if(fail(await db.storage.from("products").upload(path,img)))return;v.image=db.storage.from("products").getPublicUrl(path).data.publicUrl}
+ const t=db.from("products");
+ if(!fail(await(edit?t.update(v).eq("id",edit):t.insert({...v,is_available:true})))){f.reset();load()}
+};
+async function del(id){if(confirm("O‘chirilsinmi?")&&!fail(await db.from("products").delete().eq("id",id)))load()}
+async function stat(id,status){fail(await db.from("orders").update({status}).eq("id",id));document.activeElement.blur();load()}
+start();
+</script>
