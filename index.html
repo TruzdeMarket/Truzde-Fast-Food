@@ -1,0 +1,92 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Truzde Fast Food</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Inter:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#080808;--c:#12100e;--t:#f5f3f1;--l:#34312e;--r:#d00416}:root.light{--bg:#fff;--c:#f6f5f4;--t:#161412;--l:#ddd9d5}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0 auto;max-width:720px;font:16px Inter,sans-serif;background:var(--bg);color:var(--t);padding-bottom:90px}
+header{padding:14px 14px 0;border-bottom:1px solid var(--l)}h1,h2,.logo{font-family:Oswald,sans-serif;margin:0 0 10px}.logo{font-size:22px}section{padding:14px}
+input,textarea,select{width:100%;font:inherit;padding:13px;margin:6px 0;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
+button{font:600 15px Inter,sans-serif;border:1px solid var(--l);border-radius:8px;padding:10px 14px;background:var(--c);color:var(--t);cursor:pointer}
+.y,#cats .on{background:var(--r);border-color:var(--r);color:#fff}.y{width:100%;margin:8px 0}button:disabled{opacity:.5}
+nav,#cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0;white-space:nowrap}nav button{border:0;background:none}nav .on{color:var(--r)}
+#theme{float:right}#list,#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.box{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:10px;margin:4px 0}.row img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}small{display:block;opacity:.65;margin:4px 0}
+#map{height:240px;border-radius:12px;margin:8px 0;z-index:0}.pick{display:block;text-align:center;padding:13px;border:1px dashed var(--l);border-radius:8px}
+#ava{width:90px;height:90px;border-radius:50%;object-fit:cover;background:var(--c)}#bar{position:fixed;bottom:12px;left:12px;right:12px;max-width:696px;margin:auto}
+body:not(.reg) .extra2{display:none}
+footer{padding:20px 14px;opacity:.6;font-size:14px}
+.reg header,.reg footer,.reg .extra{display:none}.reg #me{margin:24px 14px;border:1px solid var(--l);border-radius:14px;background:var(--c)}.reg #me h2{text-align:center}
+</style>
+<header><button id="theme">◐</button><div class="logo">🔥 Truzde Fast-Food</div><small id="hello">Online buyurtma</small>
+<nav><button data-p="home">Menyu</button><button data-p="info">Yetkazib berish</button><button data-p="cart">Savatcha</button><button data-p="orders">Buyurtmalar</button><button data-p="me">Profil</button></nav></header>
+<section id="info" hidden><h2>Yetkazib berish</h2><div class="box">Manzilimiz: <a href="https://maps.google.com/?q=39.9169927,66.2774864" target="_blank" style="color:inherit">📍 Ok market yoni (xaritada ochish)</a><br>Narxi: 10 000 so‘m<br>To‘lov: naqd, Click, Payme, Paynet (kuryer kelganda)</div></section>
+<section id="home"><input id="q" type="search" placeholder="Taom qidirish"><div id="cats"></div><div id="list">Yuklanmoqda...</div></section>
+<section id="cart" hidden><h2>Savat</h2><div id="items"></div>
+<h2>Yetkazish manzili</h2><div id="s1"></div><textarea id="note" placeholder="Kuryerga izoh"></textarea>
+<h2>To‘lov usuli</h2><select id="pay"><option>Naqd</option><option>Click</option><option>Payme</option><option>Paynet</option></select><div id="sum" class="box"></div><button id="send" class="y">Buyurtma berish</button></section>
+<section id="orders" hidden><h2>Buyurtmalarim</h2><div id="hist"></div></section>
+<section id="me" hidden><div class="logo extra2" style="text-align:center">🔥 Truzde Fast-Food</div><h2>Hisob yarating</h2><form id="prof">
+<div class="extra"><img id="ava" alt=""><label class="pick">📷 Rasm joylash (ixtiyoriy)<input id="photo" type="file" accept="image/*" hidden></label></div>
+<input id="nm" placeholder="Ism Familiya" required><input id="ph" type="tel" placeholder="+998 90 123 45 67" pattern="\+?[0-9 ]{9,17}" required>
+<div id="s2"><div id="loc"><button id="here" class="y">📍 Men turgan joy</button><div id="map"></div><small>Yoki xaritadan uyingizni bosing</small>
+<input id="addr" placeholder="Mo‘ljal: mahalla, uy, qavat"></div></div><button class="y">Davom etish</button></form></section>
+<footer>Manzil: Kattaqo‘rg‘on, <a href="https://maps.google.com/?q=39.9169927,66.2774864" target="_blank" style="color:inherit">📍 Ok market yoni (xaritada ochish)</a></footer>
+<button id="bar" hidden></button>
+<script>
+const db=supabase.createClient("https://vjcwjqfoqsanrobdgpfz.supabase.co","sb_publishable_FMKQE3rNlKoKCFVlsobn0A_a59z8aLt");
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),som=n=>Number(n).toLocaleString("ru-RU")+" so‘m";
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let all=[],cat="Hammasi",cart=get("cart",{}),user=get("user",null),pos=get("pos",null),map,pin,page="home";
+window.Telegram?.WebApp?.expand();
+const picked=()=>all.filter(p=>cart[p.id]),total=()=>picked().reduce((s,p)=>s+p.price*cart[p.id],0);
+function row(p){const n=cart[p.id];return `<div class="box row"><img src="${esc(p.image)}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.description)}</small>${som(p.price)}<br>${p.stock<1?"Tugagan":n?`<button onclick="add(${p.id},-1)">−</button> ${n} <button onclick="add(${p.id},1)">+</button>`:`<button onclick="add(${p.id},1)">Qo‘shish</button>`}</div></div>`}
+function draw(){
+ $("cats").innerHTML=["Hammasi",...new Set(all.map(p=>p.category))].map(c=>`<button class="${c==cat?"on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+ const s=$("q").value.toLowerCase();
+ $("list").innerHTML=all.filter(p=>(cat=="Hammasi"||p.category==cat)&&p.name.toLowerCase().includes(s)).map(row).join("")||"Taom topilmadi.";
+ $("items").innerHTML=picked().map(row).join("")||"Savat bo‘sh. Asosiy bo‘limdan taom tanlang.";
+ const line=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0"><span>${a}</span><span style="white-space:nowrap">${b}</span></div>`;
+ $("sum").hidden=!total();
+ $("sum").innerHTML=picked().map(p=>line(esc(p.name)+" × "+cart[p.id],som(p.price*cart[p.id]))).join("")+line("Yetkazib berish",som(10000))+"<hr>"+line("<b>Jami</b>","<b>"+som(total()+10000)+"</b>");
+ $("bar").textContent=`Savat: ${som(total())}`;$("bar").hidden=page!="home"||!user||!total();
+}
+function add(id,d){const p=all.find(x=>x.id==id);cart[id]=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(!cart[id])delete cart[id];put("cart",cart);draw()}
+function mark(a,b){pos=[a,b];put("pos",pos);pin?pin.setLatLng(pos):pin=L.circleMarker(pos,{radius:10,color:"#14453d",fillOpacity:.8}).addTo(map)}
+function go(p){
+ if(!user)p="me";page=p;
+ $(p=="cart"?"s1":"s2").append($("loc"));document.body.classList.toggle("reg",!user);
+ for(const s of ["home","info","cart","orders","me"])$(s).hidden=s!=p;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p==p));
+ if(p=="cart"||p=="me"){if(!map){map=L.map("map").setView(pos||[39.9169927,66.2774864],pos?17:14);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);map.on("click",e=>mark(e.latlng.lat,e.latlng.lng));if(pos)mark(...pos)}setTimeout(()=>map.invalidateSize(),50)}
+ if(p=="orders")history_();
+ draw()
+}
+async function history_(){
+ const h=get("hist",[]);if(!h.length){$("hist").textContent="Hali buyurtma yo‘q.";return}
+ const {data}=await db.rpc("order_status",{ids:h.map(o=>o.id)});
+ $("hist").innerHTML=h.map(o=>`<div class="box"><b>${esc(data?.find(x=>x.id==o.id)?.status||"Yuborilgan")}</b><small>${esc(o.date)}</small>${esc(o.text)}<br>${som(o.sum)}</div>`).join("")
+}
+function profile(){if(!user)return;$("nm").value=user.name;$("ph").value=user.phone;$("addr").value=user.addr||"";$("ava").src=user.photo||"";$("hello").textContent="Salom, "+user.name}
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement("canvas"),m=Math.min(i.width,i.height);c.width=c.height=200;c.getContext("2d").drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,200,200);$("ava").src=c.toDataURL("image/jpeg",.8)};i.src=URL.createObjectURL(f)};
+$("prof").onsubmit=e=>{e.preventDefault();if(!pos)return alert("Xaritadan manzilingizni belgilang");user={addr:$("addr").value.trim(),name:$("nm").value.trim(),phone:$("ph").value.trim(),photo:$("ava").getAttribute("src")};put("user",user);profile();go("home")};
+$("here").onclick=()=>navigator.geolocation.getCurrentPosition(p=>{mark(p.coords.latitude,p.coords.longitude);map.setView(pos,17)},()=>alert("Joylashuv aniqlanmadi. GPS ruxsatini yoqing yoki xaritadan bosing."),{enableHighAccuracy:true,timeout:10000});
+$("send").onclick=async()=>{
+ if(!picked().length)return alert("Savat bo‘sh");
+ if(!pos)return alert("Xaritadan manzilni belgilang");
+ if(map.distance(pos,[39.9169927,66.2774864])>20000)return alert("Kechirasiz, faqat 20 km gacha yetkazamiz");
+ $("send").disabled=true;
+ const items=picked().map(p=>({id:p.id,q:cart[p.id]})),text=picked().map(p=>p.name+" x "+cart[p.id]).join(", "),sum=total()+10000;
+ const {data,error}=await db.rpc("place_order",{p_name:user.name,p_phone:user.phone,p_type:"Yetkazib berish",p_address:$("addr").value+" https://maps.google.com/?q="+pos[0]+","+pos[1],p_comment:"To‘lov: "+$("pay").value+". "+$("note").value,items});
+ $("send").disabled=false;
+ if(error)return alert("Buyurtma yuborilmadi: "+error.message);
+ put("hist",[{id:data,text,sum,date:new Date().toLocaleString("ru-RU")},...get("hist",[])].slice(0,20));
+ cart={};put("cart",cart);$("note").value="";alert("Buyurtmangiz qabul qilindi!");load();go("orders")
+};
+async function load(){const {data,error}=await db.from("products").select("*").eq("is_available",true).order("id");if(error){$("list").textContent="Menyu yuklanmadi. Internetni tekshiring.";return}all=data;for(const id in cart)if(!all.some(p=>p.id==id&&p.stock>=cart[id]))delete cart[id];draw()}
+document.querySelector("nav").onclick=e=>e.target.dataset.p&&go(e.target.dataset.p);
+$("bar").onclick=()=>go("cart");$("q").oninput=draw;$("cats").onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;draw()}};
+const light=v=>document.documentElement.classList.toggle("light",v);light(get("light",false));$("theme").onclick=()=>{const v=!get("light",false);put("light",v);light(v)};
+profile();go("home");load();
+</script>
